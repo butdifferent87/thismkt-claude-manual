@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>대표님들을 위한 클로드 코드 첫걸음 매뉴얼</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{
+    --ink:#1C1A17; --ink2:#4A4640; --muted:#77716A; --line:#E8E4DC;
+    --paper:#FFFFFF; --band:#F7F5F0; --warn:#FFF4F1;
+    --yellow:#FBDE37; --yellow-soft:#FFF8CC; --accent:#B58A00;
+    --green:#2E8B57; --red:#C8423B;
+    --mk:#D9692F; --mk2:#FDF0E8; --op:#2F8F6B; --op2:#E7F5EF;
+  }
+  *{box-sizing:border-box}
+  html{font-size:16px;scroll-behavior:smooth;scroll-padding-top:72px}
+  body{margin:0;font-family:"Pretendard Variable",Pretendard,-apple-system,sans-serif;color:var(--ink);background:var(--paper);letter-spacing:-0.01em;line-height:1.7;word-break:keep-all}
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px}
+
+  .hero{background:var(--ink);color:#fff;padding:56px 0 48px}
+  .eyebrow{font-size:12px;font-weight:600;letter-spacing:0.14em;color:var(--yellow);text-transform:uppercase}
+  .hero h1{font-size:32px;line-height:1.3;margin:12px 0 12px;font-weight:800}
+  .hero p{font-size:16px;color:#D9D4CB;margin:0 0 28px}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stat{background:#2A2722;border-radius:16px;padding:16px}
+  .stat b{display:block;font-size:20px;color:var(--yellow);font-variant-numeric:tabular-nums}
+  .stat span{font-size:14px;color:#CFC9BF}
+  .stamp{margin-top:24px;font-size:12px;color:#9E978C}
+
+  .toc{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .toc .wrap{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;scrollbar-width:none}
+  .toc .wrap::-webkit-scrollbar{display:none}
+  .toc a{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink2);text-decoration:none;background:#fff}
+  .toc a b{color:var(--accent);margin-right:6px;font-variant-numeric:tabular-nums}
+  .toc a.active{background:var(--ink);border-color:var(--ink);color:#fff}
+  .toc a.active b{color:var(--yellow)}
+  .bar{height:4px;background:var(--line)}
+  .bar i{display:block;height:100%;width:0;background:var(--yellow);transition:width .25s}
+
+  section.part{display:none}
+  section.part.active{display:block}
+  body:not(.first) .hero{display:none}
+  .stepnav{border-top:1px solid var(--line);background:#fff;padding:24px 0 40px}
+  .stepnav .wrap{display:flex;align-items:center;gap:12px}
+  .stepnav button{min-height:52px;border-radius:16px;font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:0 20px}
+  #prev{background:#fff;border:1px solid var(--line);color:var(--ink2)}
+  #prev:disabled{opacity:.35;cursor:default}
+  #next{flex:1;background:var(--ink);border:0;color:#fff}
+  #next span{color:var(--yellow)}
+  #pos{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  section.part{padding:48px 0;border-top:1px solid var(--line)}
+  section.part:nth-of-type(even){background:var(--band)}
+  section.part.warn{background:var(--warn)}
+  .part-head{border-left:4px solid var(--yellow);padding-left:16px;margin-bottom:24px}
+  .part-head .eyebrow{color:var(--accent)}
+  .part-head h2{font-size:26px;line-height:1.35;margin:6px 0 6px;font-weight:800}
+  .part-head p{margin:0;color:var(--ink2);font-size:16px}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--yellow-soft);color:#6B5200}
+  .chip.staff{background:var(--ink);color:#fff}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:12px;box-shadow:0 1px 2px rgba(28,26,23,.04),0 8px 24px rgba(28,26,23,.05)}
+  .card h3{font-size:18px;margin:0 0 8px;display:flex;align-items:center;gap:10px}
+  .card h3 .sq{width:10px;height:10px;border-radius:3px;background:var(--yellow);flex:0 0 auto}
+  .card p{margin:0 0 8px}
+  .card p:last-child{margin-bottom:0}
+  .card ul,.card ol{margin:0;padding-left:22px}
+  .card li{margin-bottom:6px}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;background:var(--ink);color:var(--yellow);font-size:13px;font-weight:700;flex:0 0 auto}
+  .small{font-size:14px;color:var(--muted)}
+
+  .prompt{background:#1E1C19;border-radius:20px;margin:16px 0 12px;overflow:hidden}
+  .prompt-top{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 10px 20px;border-bottom:1px solid #34302A}
+  .prompt-top span{font-size:12px;font-weight:600;letter-spacing:0.08em;color:var(--yellow)}
+  .copy{min-height:44px;min-width:96px;padding:0 18px;border:0;border-radius:14px;background:var(--yellow);color:var(--ink);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .copy.done{background:#fff}
+  .prompt pre{margin:0;padding:18px 20px 22px;color:#F1ECE2;font-family:inherit;font-size:15px;line-height:1.75;white-space:pre-wrap;word-break:keep-all}
+
+  .aha{background:var(--yellow-soft);border-radius:20px;padding:16px 20px;margin-top:12px}
+  .aha b{display:block;font-size:12px;letter-spacing:0.12em;color:#6B5200;margin-bottom:4px}
+  .done-box{border:1.5px dashed #CFC8BA;border-radius:20px;padding:14px 20px;margin-top:12px;font-size:15px}
+  .done-box b{color:var(--green)}
+  .alert{background:#fff;border:1.5px solid #F1C9C4;border-radius:20px;padding:14px 20px;margin-top:12px;font-size:15px}
+  .alert b{color:var(--red)}
+
+  /* 4단계 지도 */
+  .levels{display:grid;gap:10px}
+  .lv{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+  .lv .tag{flex:0 0 auto;font-size:13px;font-weight:800;background:var(--ink);color:var(--yellow);border-radius:10px;padding:6px 10px;font-variant-numeric:tabular-nums}
+  .lv strong{display:block;font-size:17px}
+  .lv strong em{font-style:normal;font-weight:600;color:var(--accent);font-size:14px;margin-left:6px}
+  .lv span{display:block;font-size:15px;color:var(--ink2)}
+  .lv .who{margin-top:6px;display:flex;flex-wrap:wrap;gap:4px}
+  .loop{margin-top:12px;text-align:center;font-size:14px;color:var(--muted)}
+
+  /* 직원 */
+  .ceo{text-align:center;background:var(--ink);color:#fff;border-radius:24px;padding:20px;max-width:440px;margin:0 auto}
+  .ceo small{font-size:12px;letter-spacing:.14em;color:var(--yellow);font-weight:700}
+  .ceo b{display:block;font-size:24px;margin:2px 0}
+  .ceo span{font-size:14px;color:#D9D4CB}
+  .down{text-align:center;color:#B8B1A4;font-size:14px;margin:8px 0;line-height:1.3}
+  .rulebook{text-align:center;background:var(--yellow-soft);border:1.5px dashed var(--accent);border-radius:20px;padding:14px 16px}
+  .rulebook b{font-size:17px}
+  .rulebook span{display:block;font-size:14px;color:var(--ink2)}
+  .grid5{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .st{border:1px solid var(--line);border-radius:18px;padding:14px 16px;background:#fff}
+  .st .nm{font-size:17px;font-weight:800}
+  .st .ds{font-size:14px;color:var(--ink2);margin:2px 0 8px}
+  .st .chips{display:flex;flex-wrap:wrap;gap:4px}
+  .teams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .team{border-radius:22px;padding:16px}
+  .team.mk{background:var(--mk2);border:1px solid #F4D3BF}
+  .team.op{background:var(--op2);border:1px solid #C6E6D8}
+  .team h4{margin:0 0 8px;font-size:17px}
+  .team.mk h4{color:var(--mk)} .team.op h4{color:var(--op)}
+  .mini{background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .mini b{display:block;font-size:15px}
+  .mini span{display:block;font-size:13px;color:var(--ink2)}
+
+  /* 오늘 판 그림 */
+  .board{background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin:12px 0}
+  .board-top{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+  .board-top b{font-size:16px}
+  .board-top span{color:var(--yellow);font-size:12px;font-weight:700;letter-spacing:.08em}
+  .bsec{padding:12px 16px;border-top:1px solid var(--line)}
+  .bsec h5{margin:0 0 8px;font-size:13px;color:var(--muted);font-weight:700;letter-spacing:.04em}
+  .bitem{display:flex;gap:10px;align-items:flex-start;font-size:15px;padding:8px 10px;border-radius:12px;background:var(--band);margin-bottom:6px}
+  .bitem .bx{width:18px;height:18px;border:2px solid #C9C2B4;border-radius:5px;flex:0 0 auto;margin-top:3px}
+  .bitem .who2{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:#fff;border:1px solid var(--line);white-space:nowrap}
+  .bitem.decide{background:#FFF8CC}
+  .bitem.alert2{background:#FFF0EE}
+  .bitem.idea{background:#F0ECFF}
+  .bitem .btns{margin-left:auto;display:flex;gap:4px}
+  .bitem .btns i{font-style:normal;font-size:12px;font-weight:700;background:#fff;border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap}
+  .fold{font-size:14px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);background:#FBFAF7}
+  .new{font-size:11px;font-weight:800;color:#fff;background:var(--red);border-radius:6px;padding:1px 6px;margin-left:4px}
+
+  .places{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .place{border:1px solid var(--line);border-radius:18px;padding:14px;background:var(--band)}
+  .place b{display:block;font-size:16px}
+  .place span{font-size:14px;color:var(--ink2)}
+
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .split div{border-radius:16px;padding:12px 14px;background:var(--band);font-size:15px}
+  .split b{display:block}
+
+  footer{background:var(--ink);color:#BDB6AA;padding:32px 0;font-size:14px}
+
+  .ba{display:grid;gap:10px;margin:4px 0 8px}
+  .ba div{border-radius:16px;padding:14px 16px;background:var(--band)}
+  .ba div.after{background:var(--yellow-soft)}
+  .ba div.life{background:var(--ink);color:#fff}
+  .ba b{display:block;font-size:12px;letter-spacing:.08em;margin-bottom:4px;color:var(--accent)}
+  .ba div.life b{color:var(--yellow)}
+  .keeper{margin-top:12px}
+  .keeper h4{font-size:15px;margin:0 0 8px;color:var(--ink2)}
+  table.simple{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:15px}
+  table.simple th{text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)}
+  table.simple td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  @media (max-width:600px){
+    .hero h1{font-size:28px}
+    .stats{grid-template-columns:1fr}
+    .part-head h2{font-size:24px}
+    .prompt pre{font-size:14px}
+    .grid5,.teams,.places,.split{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Claude Code · Systems</div>
+    <h1>대표님들을 위한<br>클로드 코드 첫걸음 매뉴얼</h1>
+    <p>대표님 머릿속에만 있던 일을 시스템이 대신 기억하고, 모아 보여 주고, 확인해 줘요. 이 매뉴얼은 왜 그런 시스템이 필요한지, 어떤 시스템이 있는지, 생기면 하루가 어떻게 달라지는지 알려 드려요. 실제로 만드는 건 함께 드린 후유 시스템 키트가 한 단계씩 안내해요.</p>
+    <div class="stats">
+      <div class="stat"><b>시스템 4가지</b><span>기억 → 한눈에 → 맡기기 → 나아지기</span></div>
+      <div class="stat"><b>기본 직원 5명</b><span>시스템마다 지키는 직원이 있어요</span></div>
+      <div class="stat"><b>월 20달러</b><span>프로 요금제로 시작</span></div>
+    </div>
+    <div class="stamp">v1.1 · 최종 수정 2026-12-09 · 이토록 멋진 마케팅</div>
+    <div class="stamp" style="margin-top:8px;color:#C9C2B6"><b>이번에 바뀐 점</b> · 중요한 일을 가리는 기준(상위 20)을 넣었어요 · 직원들이 일하는 요일·시간을 기본으로 정해 두었어요 · 이 주소는 늘 최신 버전이에요</div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <div class="wrap">
+    <a href="#why"><b>01</b>왜 필요할까요</a>
+    <a href="#what"><b>02</b>시스템이란</a>
+    <a href="#sys0"><b>S0</b>브랜드 기억</a>
+    <a href="#sys1"><b>S1</b>한눈에 보기</a>
+    <a href="#sys2"><b>S2</b>일 맡기기</a>
+    <a href="#sys3"><b>S3</b>매주 나아지기</a>
+    <a href="#start"><b>03</b>시작하기</a>
+    <a href="#faq"><b>?</b>막힐 때</a>
+    <a href="#end"><b>04</b>마무리</a>
+  </div>
+  <div class="bar"><i id="barfill"></i></div>
+</nav>
+
+<section class="part" id="why">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 1 · 왜 필요할까요</div>
+      <h2>대표님의 하루, 이렇지 않으세요?</h2>
+      <p>장면 세 개를 먼저 떠올려 보세요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">1</span>글 하나 쓸 때마다 처음부터</h3>
+      <p>블로그나 SNS 글 하나를 쓰려고 해도 우리 브랜드가 어떤 곳인지 처음부터 다시 떠올려요. 클로드한테 부탁할 때도 매번 「우리는 이런 곳이고, 손님은 이렇고, 말투는 이렇고…」 하고 설명부터 해요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">2</span>아침마다 여기저기 확인</h3>
+      <p>아침엔 예약, 고객 문의, 재고를 여기저기 열어 확인해요. 바쁜 날엔 그중 하나를 놓치고, 놓친 걸 저녁에야 알아요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">3</span>매주 돌아오는 일을 다시 떠올리기</h3>
+      <p>거래처 주문, 리뷰 답글, 직원 근무표처럼 매주 돌아오는 일도 「이번 주에 했나?」 하고 다시 떠올려야 해요.</p>
+    </div>
+    <div class="aha"><b>원인은 하나예요</b>모든 일이 대표님 머릿속에만 있어서예요. 기억하는 사람도, 챙기는 사람도, 확인하는 사람도 대표님 한 명뿐이에요.</div>
+  </div>
+</section>
+
+<section class="part" id="what">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 2 · 시스템이란</div>
+      <h2>시스템이 뭐예요</h2>
+      <p>대표님 대신 기억하고, 모아 보여 주고, 확인해 주는 장치예요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="sq"></span>시스템이 하는 일 세 가지</h3>
+      <ul>
+        <li><b>기억해요.</b> 우리 브랜드가 어떤 곳인지, 어떤 말투로 쓰는지 한 번 알려 주면 계속 기억해요.</li>
+        <li><b>모아 보여 줘요.</b> 오늘 볼 것, 이번 주에 할 것을 한 페이지에 모아요.</li>
+        <li><b>확인해 줘요.</b> 맡긴 일이 제때 됐는지 살피고, 문제가 있을 때만 알려요.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="sq"></span>먼저, 중요한 일을 가려요</h3>
+      <p>매출을 직접 움직이는 일은 세 가지예요. <b>새 손님 오게 하기 · 한 번에 더 쓰게 하기 · 다시 오게 하기.</b> 이 셋에 닿는 일이 상위 20이에요.</p>
+      <div class="split">
+        <div><b>상위 20 · 매출을 움직이는 일</b>마케팅, 영업, 상품·서비스 다듬기. 급하지 않아서 자꾸 밀리지만 가장 중요해요. 5개까지만 골라요</div>
+        <div><b>하위 80 · 나머지 일</b>정리하기, 기록하기, 빠진 것 확인하기. 꼭 해야 하지만 매출을 직접 움직이진 않아요</div>
+      </div>
+      <p style="margin-top:12px">중요한 일인지와 누가 할지는 따로 정해요. 상위 20 중에도 맡길 수 있는 일이 있고, 하위 80 중에도 대표님이 직접 하는 일이 있어요. 시스템이 하위 80을 덜어 주면, 대표님은 그 시간을 마케팅·영업에 따로 떼어 둬요.</p>
+    </div>
+    <div class="aha"><b>다음 장부터</b>필요한 시스템 네 가지를 차례로 보여 드려요. 한 번에 다 하지 않아도 돼요. 하나를 만들고 1~2주 써 본 다음 넘어가셔도 충분해요.</div>
+  </div>
+</section>
+
+<section class="part" id="sys0">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 3 · 시스템 0 · 입사 교육</div>
+      <h2>우리 브랜드를 기억하는 시스템</h2>
+      <p>한 번 알려 주면, 모든 직원이 우리 말투로 일해요.</p>
+    </div>
+    <div class="card">
+      <div class="ba">
+        <div><b>지금은</b>글을 부탁할 때마다 우리 브랜드 소개부터 다시 해요. 그렇게 써도 결과가 우리 말투 같지 않아서 결국 대표님이 다시 고쳐요.</div>
+        <div class="after"><b>이 시스템이 생기면</b>클로드가 대표님을 인터뷰해서 우리 브랜드의 말투, 손님, 쓰면 안 되는 표현을 「사내 규칙집」 한 장에 정리해요. 앞으로 만들 모든 직원은 일하기 전에 이 규칙집부터 읽어요.</div>
+        <div class="life"><b>대표님 하루는</b>「SNS 글 써 줘」 한마디면 돼요. 브랜드 설명은 더 이상 안 해도 되고, 처음부터 우리 말투로 나와요.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="sys1">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 3 · 시스템 1 · 단순화</div>
+      <h2>하루를 한눈에 보는 시스템</h2>
+      <p>아침에 한 페이지만 열면 오늘이 정리돼요.</p>
+    </div>
+    <div class="card">
+      <div class="ba">
+        <div><b>지금은</b>아침마다 예약, 고객 문의, 재고를 각각 열어 봐요. 월요일 거래처 주문, 수요일 정산, 토요일 근무표는 머리로 기억해요.</div>
+        <div class="after"><b>이 시스템이 생기면</b>「오늘 판」 한 페이지가 생겨요. 매일 확인할 것, 오늘 할 일, 그 요일에 돌아오는 일이 한 화면에 떠요. 새로 생긴 건 「오늘 판 / 즐겨찾기 / 안 보이는 곳」 중 하나로 자리를 정해서 다시 어수선해지지 않게 해요. 먼저 기획자가 업무 지도를 만들어요. 일마다 상위 20인지, 누가 할지 표시해요.</div>
+        <div class="life"><b>대표님 하루는</b>아침에 오늘 판 하나만 열면 돼요. 「뭐 빠진 거 없나」 하고 불안해하는 시간이 줄어요.</div>
+      </div>
+<div class="board">
+        <div class="board-top"><b>오늘 판 · 12월 8일 월요일</b><span>단순화 후</span></div>
+        <div class="bsec"><h5>오늘 할 것</h5>
+          <div class="bitem"><span class="bx"></span>⭐ 이번 주 SNS 주제 정하기</div>
+          <div class="bitem"><span class="bx"></span>오후 3시 거래처 통화</div>
+        </div>
+        <div class="bsec"><h5>내가 결정할 것</h5>
+          <div class="bitem decide"><span class="bx"></span>연말 이벤트 할인율 정하기</div>
+        </div>
+        <div class="fold">▸ 매일 확인할 것 4개 (예약 · 문의 · 입금 · 댓글) — 눌러서 펼치기</div>
+      </div>
+      <p class="small">대표님이 오늘 보거나 결정해야 할 때만 위에 뜨고, 처리하면 사라져요. 나머지는 접어 둬요.</p>
+      <p class="small">⭐는 대표님이 업무 지도에서 직접 고른 상위 20 할 일이에요. 무엇을 올릴지는 대표님이 정하고, 클로드는 잊지 않게 챙겨요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="sq"></span>자리 정하기</h3>
+      <p>새로 만든 것은 마지막에 꼭 셋 중 한 곳에 자리를 정해요.</p>
+<div class="places">
+        <div class="place"><b>오늘 판</b><span>내가 오늘 보거나 결정해야 할 때만 뜨고, 처리하면 사라져요</span></div>
+        <div class="place"><b>즐겨찾기</b><span>매일은 아니고, 필요할 때 찾아가서 쓰는 도구. 도구가 많아지면 입구 페이지 하나로 모아요</span></div>
+        <div class="place"><b>안 보이는 곳</b><span>대표님 없이 조용히 돌고, 실패할 때만 오늘 판에 경고를 띄워요</span></div>
+      </div>
+    </div>
+    <div class="card keeper">
+      <h3><span class="sq"></span>이 시스템을 지키는 직원</h3>
+      <div class="grid5">
+        <div class="st"><div class="nm">기획자</div><div class="ds">새로 해 보고 싶은 걸 한 장짜리 기획으로 빠르게 정리해요</div><div class="chips"><span class="chip">부를 때</span></div></div>
+        <div class="st"><div class="nm">건축가</div><div class="ds">그 기획대로 매일 쓸 것을 튼튼하게 지어요</div><div class="chips"><span class="chip">부를 때</span></div></div>
+        <div class="st"><div class="nm">청소부</div><div class="ds">매주 금요일 오후에 둘러보고, 안 쓰는 건 「끌까요?」 하고 물어요</div><div class="chips"><span class="chip">예약 · 매주 금요일</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="sys2">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 3 · 시스템 2 · 최적화</div>
+      <h2>일을 맡기는 시스템</h2>
+      <p>맡길 수 있는 일은 직원이 하고, 대표님은 확인만 해요.</p>
+    </div>
+    <div class="card">
+      <div class="ba">
+        <div><b>지금은</b>매주 SNS 게시물을 쓰느라 두 시간을 써요. 바쁜 주엔 그냥 건너뛰어요.</div>
+        <div class="after"><b>이 시스템이 생기면</b>마케터 직원이 대표님 말투로 게시물 초안을 써 두고, 대표님은 오늘 판에서 확인만 해요. 매일 아침 시스템 관리자가 직원들이 제때 일했는지 살피고, 문제가 있을 때만 알려 줘요. 맡긴 일은 오늘 판에서 확인하니까 실수나 빠뜨리는 일이 줄어요.</div>
+        <div class="life"><b>대표님 하루는</b>두 시간 걸리던 일이 10분 확인으로 줄어요. 바쁜 주에도 SNS가 멈추지 않아요.</div>
+      </div>
+<div class="board">
+        <div class="board-top"><b>오늘 판 · 12월 22일 월요일</b><span>최적화 후</span></div>
+        <div class="bsec"><h5>내가 결정할 것 · 직원 보고</h5>
+          <div class="bitem decide"><span class="who2">마케터</span>이번 주 블로그 초안 2개가 준비됐어요<span class="btns"><i>보기</i></span></div>
+          <div class="bitem decide"><span class="who2">경리</span>이번 달 미입금 1건이 있어요<span class="btns"><i>확인</i></span></div>
+          <div class="bitem decide"><span class="who2">고객 관리자</span>단골 소식지 초안이 준비됐어요<span class="btns"><i>보기</i></span></div>
+        </div>
+        <div class="bsec"><h5>오늘 할 것</h5>
+          <div class="bitem"><span class="bx"></span>오후 3시 거래처 통화</div>
+        </div>
+        <div class="bsec"><h5>경고</h5>
+          <div class="bitem alert2"><span class="who2">시스템 관리자</span>어젯밤 비서 예약이 돌지 않았어요<span class="new">!</span></div>
+        </div>
+        <div class="fold">▸ 매일 확인할 것 4개 — 눌러서 펼치기</div>
+      </div>
+      <p class="small">대표님이 직접 하던 일이 「확인하고 누르기」로 바뀌어요. 처리하면 판에서 사라져요.</p>
+    </div>
+    <div class="card keeper">
+      <h3><span class="sq"></span>이 시스템을 지키는 직원</h3>
+      <div class="grid5">
+        <div class="st"><div class="nm">일하는 직원</div><div class="ds">마케터, 비서처럼 대표님 일을 하나씩 맡아요. 처음엔 한 명만 뽑아요</div><div class="chips"><span class="chip">맡긴 일마다</span></div></div>
+        <div class="st"><div class="nm">시스템 관리자</div><div class="ds">매일 아침 직원들이 제때 일했는지 확인하고, 금요일마다 중요한 파일을 백업해요</div><div class="chips"><span class="chip">예약 · 매일 아침</span></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="sq"></span>일하는 직원은 이렇게 생겨요</h3>
+      <p class="small">아래는 이 매뉴얼을 만든 사람이 실제로 쓰는 직원이에요. 대표님 사업에 맞춰 골라요.</p>
+<div class="teams">
+        <div class="team mk">
+          <h4>마케팅·디자인팀</h4>
+          <div class="mini"><b>마케터</b><span>블로그 원고, SNS 글을 우리 말투로 써요</span></div>
+          <div class="mini"><b>디자이너</b><span>카드뉴스, 썸네일 시안을 만들고 사진을 골라요</span></div>
+          <div class="mini"><b>고객 목소리 수집가</b><span>공개 후기와 댓글을 모아 손님이 바라는 것·걱정하는 것으로 정리해요</span></div>
+        </div>
+        <div class="team op">
+          <h4>운영팀</h4>
+          <div class="mini"><b>경리</b><span>거래처 입금과 계산서를 기록하고 정산 현황을 챙겨요</span></div>
+          <div class="mini"><b>비서</b><span>할 일·일정·회의 메모를 정리해 오늘 판에 올려요</span></div>
+          <div class="mini"><b>고객 관리자</b><span>단골·거래처에 보낼 정기 소식과 리포트를 만들어요</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="alert"><b>안전 규칙</b> 손님 이름·연락처·상담 기록은 클로드에 넣지 않아요. 직원들은 틀과 초안만 만들고, 실제 개인정보는 대표님이 쓰는 예약·문자 프로그램 안에서만 채워요.</div>
+  </div>
+</section>
+
+<section class="part" id="sys3">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 3 · 시스템 3 · 고도화</div>
+      <h2>매주 나아지는 시스템</h2>
+      <p>맡긴 일이 매주 조금씩 더 잘돼요.</p>
+    </div>
+    <div class="card">
+      <div class="ba">
+        <div><b>지금은</b>직원이 쓴 초안을 매번 같은 곳에서 고쳐요. 고친 내용은 그때뿐이고, 다음 주에도 또 고쳐요.</div>
+        <div class="after"><b>이 시스템이 생기면</b>리뷰어가 일주일에 한 번 대표님이 고친 기록을 보고, 더 나아질 방법을 딱 하나 제안해요. 예를 들면 「게시물에서 같은 말을 자주 고치셨어요. 규칙집에 넣어 둘까요?」 같은 식이에요. 대표님은 「넣기」나 「다음에」만 고르면 돼요.</div>
+        <div class="life"><b>대표님 하루는</b>고치는 횟수가 주마다 줄어요. 아낀 시간은 새 상품·서비스나 마케팅·영업처럼 매출을 움직이는 일(상위 20)에 써요.</div>
+      </div>
+<div class="board">
+        <div class="board-top"><b>오늘 판 · 1월 12일 월요일</b><span>고도화 후</span></div>
+        <div class="bsec"><h5>리뷰어 제안 · 월요일</h5>
+          <div class="bitem idea"><span class="who2">리뷰어</span>지난주 후기 답글 초안을 5번 고치셨어요. 고친 말투를 사내 규칙집에 넣어 둘까요?<span class="btns"><i>넣기</i><i>다음에</i></span></div>
+        </div>
+        <div class="bsec"><h5>내가 결정할 것 · 직원 보고</h5>
+          <div class="bitem decide"><span class="who2">마케터</span>이번 주 블로그 초안 2개가 준비됐어요<span class="btns"><i>보기</i></span></div>
+        </div>
+        <div class="bsec"><h5>오늘 할 것</h5>
+          <div class="bitem"><span class="bx"></span>내년 신상품 방향 고민하기 (아낀 시간으로)</div>
+        </div>
+        <div class="fold">▸ 매일 확인할 것 4개 — 눌러서 펼치기</div>
+      </div>
+    </div>
+    <div class="card keeper">
+      <h3><span class="sq"></span>이 시스템을 지키는 직원</h3>
+      <div class="grid5">
+        <div class="st"><div class="nm">리뷰어</div><div class="ds">매주 맡긴 일 하나를 돌아보고, 나아질 방법 1개를 제안해요</div><div class="chips"><span class="chip">예약 · 주 1회</span></div></div>
+      </div>
+    </div>
+    <div class="aha"><b>그리고 다시 처음으로</b>일이 나아지다 보면 새 직원이나 새 도구가 생겨요. 그때 시스템 1로 돌아가 자리를 정해요. 이 바퀴가 계속 돌면서 일이 조금씩 가벼워져요.</div>
+  </div>
+</section>
+
+<section class="part" id="start">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 4 · 시작하기</div>
+      <h2>준비는 짧게, 나머지는 키트가</h2>
+      <p>요금제와 설치만 끝내면 키트가 한 단계씩 안내해요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="sq"></span>요금제와 사용량</h3>
+      <ul>
+        <li><b>프로(Pro) 월 20달러</b>로 시작해요. 클로드 코드가 포함돼 있어요. 결제는 대표님이 직접 해 주세요.</li>
+        <li>사용량은 <b>5시간마다 다시 채워져요.</b> 「한도에 도달했다」고 나와도 고장이 아니에요. 일주일 한도도 따로 있지만 평소엔 거의 걸리지 않아요.</li>
+        <li>주제가 바뀌면 새 대화로 시작하고, 한 번에 하나씩 시키면 사용량을 아낄 수 있어요.</li>
+        <li>일이 자주 멈춘다는 느낌이 <b>매번</b> 들 때 월 100달러(Max)를 생각하면 돼요.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3><span class="sq"></span>설치</h3>
+      <ol>
+        <li>클로드 데스크톱 앱을 설치하고, 앱 위쪽의 <b>Code 탭</b>을 열어요.</li>
+        <li><a href="https://github.com/butdifferent87/thismkt-system-kit/releases/latest/download/system-kit.zip">후유 시스템 키트 최신 버전</a>을 받아 압축을 풀고, <b>우리브랜드_작업실</b> 폴더를 바탕화면에 둬요.</li>
+      </ol>
+      <p class="small">직원들이 일하는 요일과 시간은 키트에 기본으로 정해져 있어요. 바꾸고 싶으면 클로드에게 말씀만 하세요.</p>
+      <p class="small">키트는 「시작하자」나 「이어서 하자」라고 할 때마다 키트와 이 매뉴얼에 새 버전이 있는지 확인하고 알려 드려요.</p>
+    </div>
+<div class="card" id="permission">
+      <h3><span class="sq"></span>허용 창 줄이기: 권한 모드 바꾸기</h3>
+      <p>클로드는 파일을 만들거나 고칠 때마다 「해도 될까요?」 하고 물어봐요. 메시지 입력창 옆의 <b>모드 메뉴</b>에서 얼마나 자주 물어볼지 고를 수 있어요.</p>
+      <table style="width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:15px">
+        <thead><tr><th style="text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)">모드</th><th style="text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)">어떻게 동작하나요</th><th style="text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)">이럴 때</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:12px 10px;border-bottom:1px solid var(--line);font-weight:700">매번 묻기</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">할 때마다 허용을 받아요</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">처음 1~2주</td></tr>
+          <tr><td style="padding:12px 10px;border-bottom:1px solid var(--line);font-weight:700">편집 자동 수락</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">파일을 만들거나 고치는 건 묻지 않아요</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">익숙해진 뒤 추천</td></tr>
+          <tr><td style="padding:12px 10px;border-bottom:1px solid var(--line);font-weight:700;color:var(--red)">권한 무시<br><span class="small">Bypass permissions</span></td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">아무것도 묻지 않고 바로 해요</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">정말 익숙해졌고, 작업실 폴더에서만 쓸 때</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px"><b>권한 무시 모드 켜는 법</b></p>
+      <ol>
+        <li>클로드 앱 <b>설정 → Code</b>로 들어가요. 버전에 따라 「Claude Code」라고 나올 수도 있어요.</li>
+        <li><b>Allow bypass permissions mode</b> 스위치를 켜요.</li>
+        <li>Code 탭 메시지 입력창 옆 모드 메뉴에서 <b>Bypass permissions</b>를 골라요.</li>
+      </ol>
+      <div class="alert"><b>권한 무시 모드를 쓸 때 지킬 것</b>
+        <ul style="margin:8px 0 0;padding-left:20px">
+          <li>클로드가 확인 없이 파일을 바꿀 수 있어요. 파일 지우기는 키트 설정으로 막아 두었어요. <b>우리브랜드_작업실 폴더에서만</b> 쓰세요.</li>
+          <li>중요한 파일(계약서, 세무 자료, 고객 명단)이 있는 폴더는 열지 마세요.</li>
+          <li>「정리해 줘」, 「지워 줘」처럼 파일이 없어지는 일을 시킬 땐 모드를 잠깐 「매번 묻기」로 돌려 두세요.</li>
+        </ul>
+      </div>
+    </div>
+<div class="card" id="kit">
+      <h3><span class="sq"></span>후유 시스템 키트로 시작하기</h3>
+      <p>함께 드린 <b>후유 시스템 키트</b>를 열면 클로드가 한 단계씩 직접 안내해 줘요.</p>
+      <ol>
+        <li>받은 압축 파일을 풀어서 나온 <b>우리브랜드_작업실</b> 폴더를 바탕화면에 두세요.</li>
+        <li>클로드 앱의 Code 탭에서 「내 컴퓨터(Local)」를 고르고 그 폴더를 여세요. 폴더를 믿을지 묻는 창이 뜨면 허용해 주세요.</li>
+        <li>입력창에 <b>「시작하자」</b>라고 쓰세요.</li>
+      </ol>
+      <table style="width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:15px">
+        <thead><tr><th style="text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)">이렇게 말하면</th><th style="text-align:left;font-size:12px;color:var(--muted);padding:10px;border-bottom:1px solid var(--line)">이렇게 돼요</th></tr></thead>
+        <tbody>
+          <tr><td style="padding:12px 10px;border-bottom:1px solid var(--line);font-weight:700">시작하자</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">처음부터 안내를 시작해요</td></tr>
+          <tr><td style="padding:12px 10px;border-bottom:1px solid var(--line);font-weight:700">이어서 하자</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">멈췄던 곳부터 다시 해요</td></tr>
+          <tr><td style="padding:12px 10px;border-bottom:1px solid var(--line);font-weight:700">쉬자</td><td style="padding:12px 10px;border-bottom:1px solid var(--line)">하던 걸 저장하고 쉬어요. 다음에 「이어서 하자」로 돌아와요</td></tr>
+        </tbody>
+      </table>
+      <p class="small">진행한 내용은 폴더 안 「진행상황.md」에 자동으로 기록돼요. 키트 안의 직원 이름은 「fuyu-system-kit-」으로 시작해요. 후유 시스템 키트가 준 직원이라는 표시이니 지우거나 이름을 바꾸지 마세요.</p>
+    </div>
+    <div class="aha"><b>이제 키트를 열 차례예요</b>후유 시스템 키트를 열고 「시작하자」라고 쓰세요. 나머지는 키트가 안내해요.</div>
+  </div>
+</section>
+
+<!-- 막힐 때 -->
+<section class="part warn" id="faq">
+  <div class="wrap">
+    <div class="part-head" style="border-left-color:var(--red)">
+      <div class="eyebrow" style="color:var(--red)">Help · 막힐 때</div>
+      <h2>자주 막히는 순간</h2>
+      <p>대부분 고장이 아니에요. 아래를 먼저 확인해 보세요.</p>
+    </div>
+
+    <div class="card">
+      <h3><span class="num">1</span>「한도에 도달했다」고 나와요</h3>
+      <p>5시간 한도 또는 주간 한도에 걸린 거예요. 화면에 나온 시간이 지나면 다시 쓸 수 있습니다. 매번 자주 걸린다면 월 100달러 요금제를 생각해 보세요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">2</span>우리 브랜드 말투가 아니에요</h3>
+      <p>새 대화를 열어서 다시 시켜 보세요. 그래도 다르면 「브랜드보이스.md를 다시 읽고 그 말투로 다시 써 줘」라고 하시고, 반복되면 브랜드보이스.md에 예시 문장을 하나 더 넣어 주세요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">3</span>허용할지 묻는 창이 자꾸 떠요</h3>
+      <p>클로드가 파일을 만들거나 고칠 때 확인을 받는 거예요. 우리브랜드_작업실 폴더 안의 일이면 허용해도 됩니다. 폴더 밖의 파일을 지우거나 바꾸려 하면 허용하지 말고 「그건 하지 마」라고 말해 주세요.</p>
+      <p>매번 누르기 번거로우면 시작하기의 <a href="#permission">「허용 창 줄이기: 권한 모드 바꾸기」</a>를 보세요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">4</span>예약 직원이 일을 안 했어요</h3>
+      <p>예약 작업은 <b>컴퓨터가 켜져 있고 클로드 앱이 열려 있을 때만</b> 돌아요. 그 시간에 컴퓨터가 잠자고 있었거나 앱이 닫혀 있었다면 그 회차는 건너뛰어요.</p>
+      <ul>
+        <li>「예약 작업 목록이랑 최근에 언제 돌았는지 보여 줘」라고 물어보세요.</li>
+        <li>자주 건너뛴다면 「○○ 예약을 내가 컴퓨터를 켜 두는 시간인 △△로 옮겨 줘」라고 하세요.</li>
+        <li>바로 한 번 돌리고 싶으면 「○○ 예약 지금 한 번 실행해 줘」라고 하면 돼요.</li>
+      </ul>
+      <div class="aha"><b>예약을 만든 뒤 꼭 한 번 해 주세요</b>앱 왼쪽 <b>예약(Scheduled)</b> 메뉴에서 방금 만든 예약을 열고, 권한 모드를 <b>편집 자동 수락</b>으로 바꿔 주세요. 그래야 대표님이 자리에 없을 때 「허용할까요?」 창 앞에서 멈추지 않아요. 바꾼 뒤 <b>지금 실행(Run now)</b>을 한 번 눌러 보면 잘 도는지 바로 볼 수 있어요.</div>
+    </div>
+    <div class="card">
+      <h3><span class="num">5</span>만든 게 너무 많아져서 다시 정신없어요</h3>
+      <p>청소부를 바로 불러 보세요. 「청소부처럼 이 폴더를 훑어보고, 안 쓰는 것과 겹치는 것을 찾아서 끌지 물어봐 줘」. 하나 만들면 하나 끄는 습관이 단순화를 지켜 줘요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">6</span>대화가 너무 길어졌어요</h3>
+      <p>「쉬자」라고 하면 키트가 하던 걸 저장해요. 새 대화를 열고 「이어서 하자」라고 하면 멈춘 곳부터 다시 해요.</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">7</span>뭘 물어봐야 할지 모르겠어요</h3>
+      <p>그대로 말하면 됩니다. 「지금 뭘 하면 좋을지 모르겠어. 내 폴더에 있는 파일들 보고 다음에 할 일 3개만 추천해 줘.」</p>
+    </div>
+    <div class="card">
+      <h3><span class="num">8</span>「시작하자」라고 했는데 엉뚱한 답이 나와요</h3>
+      <p>Code 탭 위쪽에 열린 폴더가 <b>우리브랜드_작업실</b>인지 먼저 확인해 주세요. 다른 폴더가 열려 있으면 키트가 작동하지 않아요. 맞는 폴더인데도 그렇다면 새 대화를 열고 다시 「시작하자」라고 써 보세요.</p>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="end">
+  <div class="wrap">
+    <div class="part-head">
+      <div class="eyebrow">Part 5 · 마무리</div>
+      <h2>네 시스템이 돌면, 대표님은 이런 사람이 돼요</h2>
+    </div>
+    <div class="card">
+      <p>일일이 챙기는 사람이 아니라, 우리 브랜드가 어떤 곳일지 정하는 사람이요.</p>
+      <p>직원들은 대표님이 정한 대로 쓰고, 정리하고, 확인해요. 대표님은 손님이 우리 브랜드에서 어떤 시간을 보낼지 그리기만 하면 돼요.</p>
+    </div>
+    <div class="ceo"><small>그래서 이 매뉴얼은 대표님을 이렇게 불러요</small><b>세계관의 설계자</b></div>
+  </div>
+</section>
+
+<nav class="stepnav" aria-label="단계 이동">
+  <div class="wrap">
+    <button id="prev" type="button">이전</button>
+    <span id="pos"></span>
+    <button id="next" type="button"></button>
+  </div>
+</nav>
+
+<footer>
+  <div class="wrap">
+    이토록 멋진 마케팅 · 대표님들을 위한 클로드 코드 첫걸음 매뉴얼 v1.1 · 최종 수정 2026-12-09<br>
+    요금과 사용 한도는 바뀔 수 있어요. 가입 전에 클로드 공식 요금 페이지를 한 번 확인해 주세요.
+  </div>
+</footer>
+
+<script>
+  const parts=[...document.querySelectorAll('section.part')];
+  const chips=[...document.querySelectorAll('.toc a')];
+  const label=i=>chips[i].lastChild.textContent.trim();
+  const prev=document.getElementById('prev'), next=document.getElementById('next');
+  const pos=document.getElementById('pos'), fill=document.getElementById('barfill');
+  const KEY='cc-manual-step-v1-1205';
+  let cur=0;
+
+  function go(i,target){
+    cur=Math.max(0,Math.min(parts.length-1,i));
+    parts.forEach((p,k)=>p.classList.toggle('active',k===cur));
+    chips.forEach((c,k)=>c.classList.toggle('active',k===cur));
+    document.body.classList.toggle('first',cur===0);
+    prev.disabled=cur===0;
+    const last=cur===parts.length-1;
+    next.innerHTML=last?'처음으로':(cur===0?'시작하기 · ':'다음 · ')+'<span>'+label(cur+1)+'</span>';
+    pos.textContent=(cur+1)+' / '+parts.length;
+    fill.style.width=((cur+1)/parts.length*100)+'%';
+    try{localStorage.setItem(KEY,cur);}catch(e){}
+    history.replaceState(null,'','#'+parts[cur].id);
+    chips[cur].scrollIntoView({inline:'center',block:'nearest'});
+    if(target&&target!==parts[cur]){target.scrollIntoView();}else{window.scrollTo(0,0);}
+  }
+
+  chips.forEach((c,k)=>c.addEventListener('click',e=>{e.preventDefault();go(k);}));
+  prev.addEventListener('click',()=>go(cur-1));
+  next.addEventListener('click',()=>go(cur===parts.length-1?0:cur+1));
+
+  document.querySelectorAll('section a[href^="#"]').forEach(a=>{
+    a.addEventListener('click',e=>{
+      const el=document.getElementById(a.getAttribute('href').slice(1));
+      if(!el)return;
+      e.preventDefault();
+      go(parts.indexOf(el.closest('section.part')),el);
+    });
+  });
+
+  (function(){
+    const h=location.hash.slice(1);
+    const el=h&&document.getElementById(h);
+    if(el&&el.closest('section.part')){go(parts.indexOf(el.closest('section.part')),el);return;}
+    let saved=0;try{saved=parseInt(localStorage.getItem(KEY)||'0',10)||0;}catch(e){}
+    go(saved);
+  })();
+</script>
+</body>
+</html>
